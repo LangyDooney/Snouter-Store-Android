@@ -1,0 +1,4 @@
+#Thu Dec 10 12:03:05 EST 2026
+base.0=/home/dr-doomshard/ExplodingBaconInstaller/app/build/intermediates/dex/debugAndroidTest/mergeProjectDexDebugAndroidTest/0/classes.dex
+path.0=0/classes.dex
+renamed.0=classes.dex

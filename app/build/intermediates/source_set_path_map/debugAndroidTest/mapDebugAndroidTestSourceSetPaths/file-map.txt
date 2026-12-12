@@ -1,0 +1,4 @@
+org.explodingbacon.team1902installer.test.app-androidTest-0 /home/dr-doomshard/ExplodingBaconInstaller/app/build/generated/res/resValues/androidTest/debug
+org.explodingbacon.team1902installer.test.app-mergeDebugAndroidTestResources-1 /home/dr-doomshard/ExplodingBaconInstaller/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/merged.dir
+org.explodingbacon.team1902installer.test.app-mergeDebugAndroidTestResources-2 /home/dr-doomshard/ExplodingBaconInstaller/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/stripped.dir
+org.explodingbacon.team1902installer.test.app-debugAndroidTest-3 /home/dr-doomshard/ExplodingBaconInstaller/app/build/intermediates/merged_res/debugAndroidTest/mergeDebugAndroidTestResources

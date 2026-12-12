@@ -1,0 +1,46 @@
+[
+    {
+        "merged": "/home/dr-doomshard/.gradle/daemon/9.3.0/org.explodingbacon.team1902installer.app-debug-11:/xml_file_paths.xml.flat",
+        "source": "/home/dr-doomshard/.gradle/daemon/9.3.0/org.explodingbacon.team1902installer.app-main-13:/xml/file_paths.xml"
+    },
+    {
+        "merged": "/home/dr-doomshard/.gradle/daemon/9.3.0/org.explodingbacon.team1902installer.app-debug-11:/mipmap-hdpi_ic_launcher.png.flat",
+        "source": "/home/dr-doomshard/.gradle/daemon/9.3.0/org.explodingbacon.team1902installer.app-main-13:/mipmap-hdpi/ic_launcher.png"
+    },
+    {
+        "merged": "/home/dr-doomshard/.gradle/daemon/9.3.0/org.explodingbacon.team1902installer.app-debug-11:/mipmap-mdpi_ic_launcher.png.flat",
+        "source": "/home/dr-doomshard/.gradle/daemon/9.3.0/org.explodingbacon.team1902installer.app-main-13:/mipmap-mdpi/ic_launcher.png"
+    },
+    {
+        "merged": "/home/dr-doomshard/.gradle/daemon/9.3.0/org.explodingbacon.team1902installer.app-debug-11:/mipmap-xxxhdpi_ic_launcher.png.flat",
+        "source": "/home/dr-doomshard/.gradle/daemon/9.3.0/org.explodingbacon.team1902installer.app-main-13:/mipmap-xxxhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "org.explodingbacon.team1902installer.app-debug-11:/mipmap-xhdpi_ic_launcher.png.flat",
+        "source": "org.explodingbacon.team1902installer.app-main-13:/mipmap-xhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "org.explodingbacon.team1902installer.app-debug-11:/mipmap-xxhdpi_ic_launcher.png.flat",
+        "source": "org.explodingbacon.team1902installer.app-main-13:/mipmap-xxhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "/home/dr-doomshard/.gradle/daemon/9.3.0/org.explodingbacon.team1902installer.app-debug-11:/mipmap-xxhdpi_ic_launcher.png.flat",
+        "source": "/home/dr-doomshard/.gradle/daemon/9.3.0/org.explodingbacon.team1902installer.app-main-13:/mipmap-xxhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "org.explodingbacon.team1902installer.app-debug-11:/mipmap-mdpi_ic_launcher.png.flat",
+        "source": "org.explodingbacon.team1902installer.app-main-13:/mipmap-mdpi/ic_launcher.png"
+    },
+    {
+        "merged": "org.explodingbacon.team1902installer.app-debug-11:/mipmap-xxxhdpi_ic_launcher.png.flat",
+        "source": "org.explodingbacon.team1902installer.app-main-13:/mipmap-xxxhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "/home/dr-doomshard/.gradle/daemon/9.3.0/org.explodingbacon.team1902installer.app-debug-11:/mipmap-xhdpi_ic_launcher.png.flat",
+        "source": "/home/dr-doomshard/.gradle/daemon/9.3.0/org.explodingbacon.team1902installer.app-main-13:/mipmap-xhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "org.explodingbacon.team1902installer.app-debug-11:/mipmap-hdpi_ic_launcher.png.flat",
+        "source": "org.explodingbacon.team1902installer.app-main-13:/mipmap-hdpi/ic_launcher.png"
+    }
+]

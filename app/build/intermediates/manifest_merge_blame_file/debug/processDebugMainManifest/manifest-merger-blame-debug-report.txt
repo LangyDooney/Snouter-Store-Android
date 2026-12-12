@@ -1,0 +1,133 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="org.explodingbacon.team1902installer"
+4    android:versionCode="2"
+5    android:versionName="0.2.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="22"
+9        android:targetSdkVersion="28" />
+10
+11    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+11-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:2:5-83
+11-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:2:22-80
+12
+13    <permission
+13-->[androidx.core:core:1.15.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/bb0df6e76b1b773fca82a09aeba31dc9/transformed/core-1.15.0/AndroidManifest.xml:22:5-24:47
+14        android:name="org.explodingbacon.team1902installer.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+14-->[androidx.core:core:1.15.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/bb0df6e76b1b773fca82a09aeba31dc9/transformed/core-1.15.0/AndroidManifest.xml:23:9-81
+15        android:protectionLevel="signature" />
+15-->[androidx.core:core:1.15.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/bb0df6e76b1b773fca82a09aeba31dc9/transformed/core-1.15.0/AndroidManifest.xml:24:9-44
+16
+17    <uses-permission android:name="org.explodingbacon.team1902installer.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+17-->[androidx.core:core:1.15.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/bb0df6e76b1b773fca82a09aeba31dc9/transformed/core-1.15.0/AndroidManifest.xml:26:5-97
+17-->[androidx.core:core:1.15.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/bb0df6e76b1b773fca82a09aeba31dc9/transformed/core-1.15.0/AndroidManifest.xml:26:22-94
+18
+19    <application
+19-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:3:5-23:19
+20        android:allowBackup="false"
+20-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:4:9-36
+21        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+21-->[androidx.core:core:1.15.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/bb0df6e76b1b773fca82a09aeba31dc9/transformed/core-1.15.0/AndroidManifest.xml:28:18-86
+22        android:debuggable="true"
+23        android:extractNativeLibs="true"
+24        android:icon="@mipmap/ic_launcher"
+24-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:6:9-43
+25        android:label="Snouter Store"
+25-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:5:9-38
+26        android:roundIcon="@mipmap/ic_launcher"
+26-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:7:9-48
+27        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+27-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:8:9-72
+28        android:usesCleartextTraffic="false" >
+28-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:9:9-45
+29        <activity
+29-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:10:9-15:20
+30            android:name="org.explodingbacon.team1902installer.MainActivity"
+30-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:10:19-47
+31            android:exported="true" >
+31-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:10:48-71
+32            <intent-filter>
+32-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:11:13-14:29
+33                <action android:name="android.intent.action.MAIN" />
+33-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:12:17-69
+33-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:12:25-66
+34
+35                <category android:name="android.intent.category.LAUNCHER" />
+35-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:13:17-77
+35-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:13:27-74
+36            </intent-filter>
+37        </activity>
+38
+39        <provider
+40            android:name="androidx.core.content.FileProvider"
+40-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:17:13-62
+41            android:authorities="org.explodingbacon.team1902installer.fileprovider"
+41-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:18:13-64
+42            android:exported="false"
+42-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:19:13-37
+43            android:grantUriPermissions="true" >
+43-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:20:13-47
+44            <meta-data
+44-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:21:13-112
+45                android:name="android.support.FILE_PROVIDER_PATHS"
+45-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:21:24-74
+46                android:resource="@xml/file_paths" />
+46-->/home/dr-doomshard/ExplodingBaconInstaller/app/src/main/AndroidManifest.xml:21:75-109
+47        </provider>
+48        <provider
+48-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:24:9-32:20
+49            android:name="androidx.startup.InitializationProvider"
+49-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:25:13-67
+50            android:authorities="org.explodingbacon.team1902installer.androidx-startup"
+50-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:26:13-68
+51            android:exported="false" >
+51-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:27:13-37
+52            <meta-data
+52-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:29:13-31:52
+53                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+53-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:30:17-85
+54                android:value="androidx.startup" />
+54-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:31:17-49
+55        </provider>
+56
+57        <receiver
+57-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:34:9-52:20
+58            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+58-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:35:13-76
+59            android:directBootAware="false"
+59-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:36:13-44
+60            android:enabled="true"
+60-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:37:13-35
+61            android:exported="true"
+61-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:38:13-36
+62            android:permission="android.permission.DUMP" >
+62-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:39:13-57
+63            <intent-filter>
+63-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:40:13-42:29
+64                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+64-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:41:17-91
+64-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:41:25-88
+65            </intent-filter>
+66            <intent-filter>
+66-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:43:13-45:29
+67                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+67-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:44:17-85
+67-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:44:25-82
+68            </intent-filter>
+69            <intent-filter>
+69-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:46:13-48:29
+70                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+70-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:47:17-88
+70-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:47:25-85
+71            </intent-filter>
+72            <intent-filter>
+72-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:49:13-51:29
+73                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+73-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:50:17-95
+73-->[androidx.profileinstaller:profileinstaller:1.3.0] /home/dr-doomshard/.gradle/caches/9.3.0/transforms/8b839a1e90049b890169fb44243494e4/transformed/profileinstaller-1.3.0/AndroidManifest.xml:50:25-92
+74            </intent-filter>
+75        </receiver>
+76    </application>
+77
+78</manifest>
