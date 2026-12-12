@@ -27,6 +27,12 @@ jobs:
 
       # Only wrapper properties are committed, so install the pinned Gradle
       # version directly instead of invoking a missing ./gradlew script.
+      - name: Install Gradle 8.11.1
+        run: |
+          curl -fL https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o gradle.zip
+          unzip -q gradle.zip -d "$HOME"
+          echo "$HOME/gradle-8.11.1/bin" >> "$GITHUB_PATH"
+      
       - name: Set up Gradle 8.11.1
         uses: gradle/actions/setup-gradle@v4
         with:
