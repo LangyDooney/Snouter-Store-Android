@@ -1,4 +1,4 @@
-name: Build Snouter Sorter APK
+name: Build Snouter Store APK
 
 on:
   push:
@@ -38,7 +38,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Snouter-Sorter-debug-apk
+          name: Snouter-Store-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
