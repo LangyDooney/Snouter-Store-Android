@@ -26,6 +26,13 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.security.MessageDigest;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
 
 public class MainActivity extends Activity {
     private static final int INSTALL_REQUEST = 1902;
@@ -36,11 +43,33 @@ public class MainActivity extends Activity {
     private static class ApkItem {
         final String fileName;
         final String appName;
+        final String packageName;
         final Drawable icon;
+        final File localFile;
+
         boolean selected = true;
-        ApkItem(String fileName, String appName, Drawable icon) {
-            this.fileName = fileName; this.appName = appName; this.icon = icon;
+
+        ApkItem(String fileName, String appName,
+                String packageName, Drawable icon, File localFile) {
+
+            this.fileName = fileName;
+            this.appName = appName;
+            this.packageName = packageName;
+            this.icon = icon;
+            this.localFile = localFile;
         }
+
+        String getSelectionKey() {
+            if (packageName != null) return packageName;
+            return localFile == null
+                    ? "asset:" + fileName
+                    : "download:" + localFile.getName();
+        }
+    }
+
+    private interface DownloadCallback {
+        void onSuccess(File file);
+        void onError(String message);
     }
 
     private final List<ApkItem> apps = new ArrayList<>();
@@ -132,70 +161,205 @@ public class MainActivity extends Activity {
     }
 
     private void loadApkList() {
+
         checkForGitHubReleases();
-        
-        apps.clear();
+
+        Map<String, Boolean> previousSelections = new HashMap<>();
+
+        for (ApkItem app : apps) {
+            previousSelections.put(
+                    app.getSelectionKey(), app.selected);
+        }
+
+        Map<String, ApkItem> loadedApps = new LinkedHashMap<>();
+
+        // Load bundled APKs.
         try {
             String[] names = getAssets().list("apps");
+
             if (names != null) {
                 Arrays.sort(names, String.CASE_INSENSITIVE_ORDER);
-                for (String name : names) if (name.toLowerCase().endsWith(".apk"))
-                    apps.add(readApkDetails(name));
+
+                for (String name : names) {
+
+                    if (!name.toLowerCase(Locale.US).endsWith(".apk")) {
+                        continue;
+                    }
+
+                    ApkItem app = readApkDetails(name);
+
+                    String key = app.packageName != null
+                            ? app.packageName
+                            : "asset:" + name;
+
+                    loadedApps.put(key, app);
+                }
             }
-        } catch (Exception e) { statusText.setText("Could not read app collection: " + e.getMessage()); }
-        appList.removeAllViews(); checkBoxes.clear();
+
+        } catch (Exception e) {
+            statusText.setText(
+                    "Could not read bundled apps: " + e.getMessage());
+        }
+
+        // Load downloaded APKs.
+        File appsDir = new File(getFilesDir(), "apps");
+
+        if (appsDir.exists()) {
+
+            File[] downloaded = appsDir.listFiles();
+
+            if (downloaded != null) {
+
+                Arrays.sort(downloaded,
+                        (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+
+                for (File file : downloaded) {
+
+                    if (!file.isFile()
+                            || !file.getName().toLowerCase(Locale.US)
+                                    .endsWith(".apk")) {
+                        continue;
+                    }
+
+                    ApkItem app = readApkDetailsFromFile(file);
+
+                    String key = app.packageName != null
+                            ? app.packageName
+                            : "download:" + file.getName();
+
+                    loadedApps.put(key, app);
+                }
+            }
+        }
+
+        apps.clear();
+        apps.addAll(loadedApps.values());
+
+        // Restore previous selections.
+        for (ApkItem app : apps) {
+            Boolean selected =
+                    previousSelections.get(app.getSelectionKey());
+
+            if (selected != null) {
+                app.selected = selected;
+            }
+        }
+
+        appList.removeAllViews();
+        checkBoxes.clear();
+
         if (apps.isEmpty()) {
+
             TextView empty = new TextView(this);
-            empty.setText("No APKs found yet.\n\nPlace team APK files in:\napp/src/main/assets/apps/\n\nThen rebuild Snouter Store.");
-            empty.setTextColor(Color.rgb(75,75,75)); empty.setTextSize(15);
-            empty.setPadding(dp(16), dp(20), dp(16), dp(20)); empty.setBackgroundColor(Color.WHITE);
+
+            empty.setText("No APKs found yet.");
+            empty.setTextColor(Color.rgb(75, 75, 75));
+            empty.setTextSize(15);
+            empty.setPadding(dp(16), dp(20), dp(16), dp(20));
+            empty.setBackgroundColor(Color.WHITE);
+
             appList.addView(empty);
-        } else for (ApkItem app : apps) addAppRow(app);
+
+        } else {
+
+            for (ApkItem app : apps) {
+                addAppRow(app);
+            }
+        }
+
         updateSelectionSummary();
     }
 
     private void checkForGitHubReleases() {
 
-    // Don't launch another check if this method is called again.
     if (releaseCheckStarted) return;
 
     releaseCheckStarted = true;
 
     releaseText.setText("GitHub: checking for releases...");
 
-    // Both collections are updated on the main thread.
-    List<String> successfulReleases = new ArrayList<>();
-    List<String> failedReleases = new ArrayList<>();
+    List<String> messages = new ArrayList<>();
 
-    // Track how many repositories have responded.
-    final int[] remaining = {
-        GitHubReleaseChecker.RELEASE_SOURCE_COUNT
+    final int[] checksRemaining = {
+            GitHubReleaseChecker.RELEASE_SOURCE_COUNT
+    };
+
+    final int[] downloadsRemaining = {0};
+
+    final boolean[] checksFinished = {false};
+
+    Runnable finishIfReady = () -> {
+
+        if (!checksFinished[0] || downloadsRemaining[0] > 0) {
+            return;
+        }
+
+        releaseText.setText(
+                "GitHub update check complete.\n"
+                        + android.text.TextUtils.join("\n", messages));
+
+        // Refresh the list after all downloads finish.
+        loadApkList();
     };
 
     GitHubReleaseChecker.checkLatest(
-        new GitHubReleaseChecker.Callback() {
+            new GitHubReleaseChecker.Callback() {
 
-            @Override
-            public void onSuccess(
-                    GitHubReleaseChecker.ReleaseInfo release) {
+        @Override
+        public void onSuccess(
+                GitHubReleaseChecker.ReleaseInfo release) {
 
-                successfulReleases.add(
-                    release.version + " (" + release.apkName + ")"
-                );
+            messages.add(
+                    "Found " + release.sourceName
+                            + " " + release.version);
 
-                remaining[0]--;
-                updateReleaseStatus();
+            downloadsRemaining[0]++;
+
+            downloadRelease(release, new DownloadCallback() {
+
+                @Override
+                public void onSuccess(File file) {
+
+                    messages.add(
+                            "Saved: " + file.getName());
+
+                    downloadsRemaining[0]--;
+                    finishIfReady.run();
+                }
+
+                @Override
+                public void onError(String message) {
+
+                    messages.add(
+                            "Download failed: " + message);
+
+                    downloadsRemaining[0]--;
+                    finishIfReady.run();
+                }
+            });
+
+            checksRemaining[0]--;
+
+            if (checksRemaining[0] == 0) {
+                checksFinished[0] = true;
+                finishIfReady.run();
             }
+        }
 
-            @Override
-            public void onError(String message) {
+        @Override
+        public void onError(String message) {
 
-                failedReleases.add(message);
+            messages.add("Release check failed: " + message);
 
-                remaining[0]--;
-                updateReleaseStatus();
+            checksRemaining[0]--;
+
+            if (checksRemaining[0] == 0) {
+                checksFinished[0] = true;
+                finishIfReady.run();
             }
-
+        }
+    });
+}
             private void updateReleaseStatus() {
 
                 // Wait until both repositories have responded.
@@ -225,6 +389,7 @@ public class MainActivity extends Activity {
 
     private ApkItem readApkDetails(String fileName) {
         String label = fileName;
+        String packageName = null;
         Drawable icon = getDrawable(android.R.drawable.sym_def_app_icon);
         try {
             File cacheDir = new File(getCacheDir(), "apk_metadata");
@@ -237,6 +402,7 @@ public class MainActivity extends Activity {
             }
             PackageManager pm = getPackageManager();
             PackageInfo info = pm.getPackageArchiveInfo(apkCopy.getAbsolutePath(), 0);
+            packageName = info.packageName;
             if (info != null && info.applicationInfo != null) {
                 info.applicationInfo.sourceDir = apkCopy.getAbsolutePath();
                 info.applicationInfo.publicSourceDir = apkCopy.getAbsolutePath();
@@ -246,7 +412,57 @@ public class MainActivity extends Activity {
                 if (apkIcon != null) icon = apkIcon;
             }
         } catch (Exception ignored) { }
-        return new ApkItem(fileName, label, icon);
+        return new ApkItem(
+        fileName, label, packageName, icon, null);
+    }
+
+    private ApkItem readApkDetailsFromFile(File apkFile) {
+
+        String label = apkFile.getName();
+        String packageName = null;
+
+        Drawable icon = getDrawable(
+                android.R.drawable.sym_def_app_icon);
+
+        try {
+            PackageManager pm = getPackageManager();
+
+            PackageInfo info = pm.getPackageArchiveInfo(
+                    apkFile.getAbsolutePath(), 0);
+
+            if (info != null && info.applicationInfo != null) {
+
+                info.applicationInfo.sourceDir =
+                        apkFile.getAbsolutePath();
+
+                info.applicationInfo.publicSourceDir =
+                        apkFile.getAbsolutePath();
+
+                packageName = info.packageName;
+
+                CharSequence appLabel =
+                        pm.getApplicationLabel(info.applicationInfo);
+
+                if (appLabel != null) {
+                    label = appLabel.toString();
+                }
+
+                Drawable apkIcon =
+                        pm.getApplicationIcon(info.applicationInfo);
+
+                if (apkIcon != null) {
+                    icon = apkIcon;
+                }
+            }
+
+        } catch (Exception ignored) { }
+
+        return new ApkItem(
+                apkFile.getName(),
+                label,
+                packageName,
+                icon,
+                apkFile);
     }
 
     private void addAppRow(ApkItem app) {
@@ -322,10 +538,18 @@ public class MainActivity extends Activity {
             if (!installDir.exists() && !installDir.mkdirs())
                 throw new IllegalStateException("Could not create temporary install folder");
             File outFile = new File(installDir, app.fileName);
-            try (InputStream in = getAssets().open("apps/" + app.fileName);
-                 FileOutputStream out = new FileOutputStream(outFile)) {
-                byte[] buffer = new byte[65536]; int count;
-                while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+            try (InputStream in = app.localFile != null
+                ? new java.io.FileInputStream(app.localFile)
+                : getAssets().open("apps/" + app.fileName);
+
+            FileOutputStream out = new FileOutputStream(outFile)) {
+
+            byte[] buffer = new byte[65536];
+            int count;
+
+            while ((count = in.read(buffer)) != -1) {
+                out.write(buffer, 0, count);
+            }
             }
             Uri apkUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", outFile);
             Intent install = new Intent(Intent.ACTION_INSTALL_PACKAGE);
@@ -350,4 +574,204 @@ public class MainActivity extends Activity {
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
+
+    private void downloadRelease(
+        GitHubReleaseChecker.ReleaseInfo release,
+        DownloadCallback callback) {
+
+        new Thread(() -> {
+
+            File temporaryFile = null;
+
+            try {
+                // Only accept downloads hosted by GitHub.
+                URL url = new URL(release.downloadUrl);
+
+                if (!"https".equalsIgnoreCase(url.getProtocol())
+                        || !"github.com".equalsIgnoreCase(url.getHost())) {
+                    throw new Exception("Untrusted download URL");
+                }
+
+                // Create persistent app storage.
+                File appsDir = new File(getFilesDir(), "apps");
+
+                if (!appsDir.exists() && !appsDir.mkdirs()) {
+                    throw new Exception("Could not create app storage");
+                }
+
+                // Make a safe, unique filename.
+                String safeName = (release.sourceName + "-"
+                        + release.version + "-"
+                        + release.apkName)
+                        .replaceAll("[^A-Za-z0-9._-]", "_");
+
+                File destination = new File(appsDir, safeName);
+                temporaryFile = new File(appsDir, safeName + ".part");
+
+                // Reuse a previously downloaded, verified APK.
+                if (destination.exists()
+                        && isValidDownload(destination, release)) {
+
+                    File existingFile = destination;
+
+                    runOnUiThread(() ->
+                            callback.onSuccess(existingFile));
+
+                    return;
+                }
+
+                HttpURLConnection connection =
+                        (HttpURLConnection) url.openConnection();
+
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(30000);
+                connection.setInstanceFollowRedirects(true);
+                connection.setRequestProperty(
+                        "User-Agent", "Snouter-Store");
+
+                try {
+                    int response = connection.getResponseCode();
+
+                    if (response != 200) {
+                        throw new Exception(
+                                "Download returned HTTP " + response);
+                    }
+
+                    MessageDigest digest =
+                            MessageDigest.getInstance("SHA-256");
+
+                    long downloadedBytes = 0;
+
+                    try (InputStream input = connection.getInputStream();
+                        FileOutputStream output =
+                                new FileOutputStream(temporaryFile)) {
+
+                        byte[] buffer = new byte[65536];
+                        int count;
+
+                        while ((count = input.read(buffer)) != -1) {
+
+                            downloadedBytes += count;
+
+                            if (release.size > 0
+                                    && downloadedBytes > release.size) {
+                                throw new Exception(
+                                        "Download exceeded expected size");
+                            }
+
+                            output.write(buffer, 0, count);
+                            digest.update(buffer, 0, count);
+                        }
+                    }
+
+                    if (release.size > 0
+                            && downloadedBytes != release.size) {
+                        throw new Exception("Downloaded file size mismatch");
+                    }
+
+                    // Verify the SHA-256 digest if GitHub provides one.
+                    if (release.digest != null
+                            && release.digest.startsWith("sha256:")) {
+
+                        String actualDigest = bytesToHex(
+                                digest.digest());
+
+                        String expectedDigest =
+                                release.digest.substring(7);
+
+                        if (!actualDigest.equalsIgnoreCase(
+                                expectedDigest)) {
+                            throw new Exception(
+                                    "SHA-256 verification failed");
+                        }
+                    }
+
+                    // Move the completed download into permanent storage.
+                    if (destination.exists() && !destination.delete()) {
+                        throw new Exception(
+                                "Could not replace existing APK");
+                    }
+
+                    if (!temporaryFile.renameTo(destination)) {
+                        throw new Exception(
+                                "Could not save downloaded APK");
+                    }
+
+                    File downloadedFile = destination;
+
+                    runOnUiThread(() ->
+                            callback.onSuccess(downloadedFile));
+
+                } finally {
+                    connection.disconnect();
+                }
+
+            } catch (Exception e) {
+
+                if (temporaryFile != null && temporaryFile.exists()) {
+                    temporaryFile.delete();
+                }
+
+                String message = e.getMessage();
+
+                runOnUiThread(() ->
+                        callback.onError(message));
+            }
+
+        }).start();
+    }
+
+    private boolean isValidDownload(
+        File file,
+        GitHubReleaseChecker.ReleaseInfo release) {
+
+        try {
+            if (release.size > 0 && file.length() != release.size) {
+                return false;
+            }
+
+            if (release.digest == null
+                    || !release.digest.startsWith("sha256:")) {
+                return true;
+        }
+
+        String actual = calculateSha256(file);
+        String expected = release.digest.substring(7);
+
+        return actual.equalsIgnoreCase(expected);
+
+    } catch (Exception e) {
+        return false;
+    }
+}
+
+private String calculateSha256(File file) throws Exception {
+
+    MessageDigest digest = MessageDigest.getInstance("SHA-256");
+
+    try (InputStream input = new java.io.FileInputStream(file)) {
+
+        byte[] buffer = new byte[65536];
+        int count;
+
+        while ((count = input.read(buffer)) != -1) {
+            digest.update(buffer, 0, count);
+        }
+    }
+
+    return bytesToHex(digest.digest());
+}
+
+private String bytesToHex(byte[] bytes) {
+
+    StringBuilder result = new StringBuilder();
+
+    for (byte b : bytes) {
+        result.append(String.format(
+                Locale.US, "%02x", b & 0xff));
+    }
+
+    return result.toString();
+}
 }

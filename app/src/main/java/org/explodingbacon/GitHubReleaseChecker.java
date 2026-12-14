@@ -19,6 +19,12 @@ public class GitHubReleaseChecker {
         "https://api.github.com/repos/LangyDooney/Snouter-Sorter-Android/releases/latest",
         "https://api.github.com/repos/LangyDooney/Snouter-Store-Android/releases/latest"
     };
+
+    private static final String[] RELEASE_SOURCE_NAMES = {
+    "Snouter-Sorter",
+    "Snouter-Store"
+    };
+
     public static final int RELEASE_SOURCE_COUNT = RELEASE_API.length;
 
     public interface Callback {
@@ -31,6 +37,7 @@ public class GitHubReleaseChecker {
         public String apkName;
         public String downloadUrl;
         public String digest;
+        public String sourceName;
         public long size;
     }
 
@@ -40,13 +47,16 @@ public class GitHubReleaseChecker {
 
             // Copy the current URL into a final variable for the thread.
             final String releaseUrl = RELEASE_API[i];
+        final String sourceName = RELEASE_SOURCE_NAMES[i];
 
-            fetchReleaseInfo(releaseUrl, callback);
+        fetchReleaseInfo(releaseUrl, sourceName, callback);
         }
     }
 
     private static void fetchReleaseInfo(
-            String releaseUrl, Callback callback) {
+        String releaseUrl,
+        String sourceName,
+        Callback callback) {
 
         new Thread(() -> {
 
@@ -96,6 +106,8 @@ public class GitHubReleaseChecker {
 
                 release.version =
                     releaseJson.getString("tag_name");
+
+                release.sourceName = sourceName;
 
                 JSONArray assets =
                     releaseJson.getJSONArray("assets");
