@@ -132,7 +132,7 @@ public class MainActivity extends Activity {
     }
 
     private void loadApkList() {
-        checkFOrGitHubReleases();
+        checkForGitHubReleases();
         
         apps.clear();
         try {
