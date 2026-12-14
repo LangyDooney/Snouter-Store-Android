@@ -337,19 +337,15 @@ public class MainActivity extends Activity {
                 }
             });
 
-            checksRemaining[0]--;
-
-            if (checksRemaining[0] == 0) {
-                checksFinished[0] = true;
-                finishIfReady.run();
-            }
         }
 
         @Override
         public void onError(String message) {
-
             messages.add("Release check failed: " + message);
+        }
 
+        @Override
+        public void onComplete() {
             checksRemaining[0]--;
 
             if (checksRemaining[0] == 0) {
