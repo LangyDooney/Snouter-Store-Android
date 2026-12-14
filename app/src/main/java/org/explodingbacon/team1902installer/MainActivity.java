@@ -524,8 +524,11 @@ public class MainActivity extends Activity {
             }
             }
             Uri apkUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", outFile);
-            Intent install = new Intent(Intent.ACTION_INSTALL_PACKAGE);
-            install.setData(apkUri); install.putExtra(Intent.EXTRA_RETURN_RESULT, true);
+            // ACTION_VIEW with the APK MIME type is the legacy installer
+            // flow and is compatible with older Android-based Fire OS devices.
+            Intent install = new Intent(Intent.ACTION_VIEW);
+            install.setDataAndType(
+                    apkUri, "application/vnd.android.package-archive");
             install.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivityForResult(install, INSTALL_REQUEST);
         } catch (Exception e) {
