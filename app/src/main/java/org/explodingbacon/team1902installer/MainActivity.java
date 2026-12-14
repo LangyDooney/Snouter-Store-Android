@@ -48,6 +48,8 @@ public class MainActivity extends Activity {
     private final List<CheckBox> checkBoxes = new ArrayList<>();
     private int nextApkIndex = 0;
     private TextView statusText, selectionText;
+    private TextView releaseText;
+    private boolean releaseCheckStarted = false;
     private LinearLayout appList;
     private Button installButton;
 
@@ -110,6 +112,13 @@ public class MainActivity extends Activity {
         buttonParams.setMargins(dp(16), dp(4), dp(16), dp(16));
         page.addView(installButton, buttonParams);
         setContentView(page);
+
+        releaseText = new TextView(this);
+        releaseText.setText("GitHub: checking for releases...");
+        releaseText.setTextColor(Color.rgb(80, 100, 80));
+        releaseText.setTextSize(12);
+        releaseText.setPadding(dp(18), dp(4), dp(18), dp(7));
+        page.addView(releaseText);
     }
 
     private Button smallButton(String label, int color) {
@@ -123,6 +132,8 @@ public class MainActivity extends Activity {
     }
 
     private void loadApkList() {
+        checkFOrGitHubReleases();
+        
         apps.clear();
         try {
             String[] names = getAssets().list("apps");
@@ -142,6 +153,75 @@ public class MainActivity extends Activity {
         } else for (ApkItem app : apps) addAppRow(app);
         updateSelectionSummary();
     }
+
+    private void checkForGitHubReleases() {
+
+    // Don't launch another check if this method is called again.
+    if (releaseCheckStarted) return;
+
+    releaseCheckStarted = true;
+
+    releaseText.setText("GitHub: checking for releases...");
+
+    // Both collections are updated on the main thread.
+    List<String> successfulReleases = new ArrayList<>();
+    List<String> failedReleases = new ArrayList<>();
+
+    // Track how many repositories have responded.
+    final int[] remaining = {
+        GitHubReleaseChecker.RELEASE_SOURCE_COUNT
+    };
+
+    GitHubReleaseChecker.checkLatest(
+        new GitHubReleaseChecker.Callback() {
+
+            @Override
+            public void onSuccess(
+                    GitHubReleaseChecker.ReleaseInfo release) {
+
+                successfulReleases.add(
+                    release.version + " (" + release.apkName + ")"
+                );
+
+                remaining[0]--;
+                updateReleaseStatus();
+            }
+
+            @Override
+            public void onError(String message) {
+
+                failedReleases.add(message);
+
+                remaining[0]--;
+                updateReleaseStatus();
+            }
+
+            private void updateReleaseStatus() {
+
+                // Wait until both repositories have responded.
+                if (remaining[0] > 0) return;
+
+                StringBuilder result = new StringBuilder();
+
+                result.append("GitHub release check complete.\n");
+
+                for (String release : successfulReleases) {
+                    result.append("Found: ")
+                          .append(release)
+                          .append("\n");
+                }
+
+                for (String error : failedReleases) {
+                    result.append("Check failed: ")
+                          .append(error)
+                          .append("\n");
+                }
+
+                releaseText.setText(result.toString());
+            }
+        }
+    );
+}
 
     private ApkItem readApkDetails(String fileName) {
         String label = fileName;

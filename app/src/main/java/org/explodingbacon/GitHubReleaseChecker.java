@@ -19,6 +19,7 @@ public class GitHubReleaseChecker {
         "https://api.github.com/repos/LangyDooney/Snouter-Sorter-Android/releases/latest",
         "https://api.github.com/repos/LangyDooney/Snouter-Store-Android/releases/latest"
     };
+    public static final int RELEASE_SOURCE_COUNT = RELEASE_API.length;
 
     public interface Callback {
         void onSuccess(ReleaseInfo release);
