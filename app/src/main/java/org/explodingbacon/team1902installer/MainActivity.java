@@ -140,14 +140,13 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(56));
         buttonParams.setMargins(dp(16), dp(4), dp(16), dp(16));
         page.addView(installButton, buttonParams);
-        setContentView(page);
-
         releaseText = new TextView(this);
         releaseText.setText("GitHub: checking for releases...");
         releaseText.setTextColor(Color.rgb(80, 100, 80));
         releaseText.setTextSize(12);
         releaseText.setPadding(dp(18), dp(4), dp(18), dp(7));
         page.addView(releaseText);
+        setContentView(page);
     }
 
     private Button smallButton(String label, int color) {
@@ -360,33 +359,6 @@ public class MainActivity extends Activity {
         }
     });
 }
-            private void updateReleaseStatus() {
-
-                // Wait until both repositories have responded.
-                if (remaining[0] > 0) return;
-
-                StringBuilder result = new StringBuilder();
-
-                result.append("GitHub release check complete.\n");
-
-                for (String release : successfulReleases) {
-                    result.append("Found: ")
-                          .append(release)
-                          .append("\n");
-                }
-
-                for (String error : failedReleases) {
-                    result.append("Check failed: ")
-                          .append(error)
-                          .append("\n");
-                }
-
-                releaseText.setText(result.toString());
-            }
-        }
-    );
-}
-
     private ApkItem readApkDetails(String fileName) {
         String label = fileName;
         String packageName = null;
@@ -402,8 +374,8 @@ public class MainActivity extends Activity {
             }
             PackageManager pm = getPackageManager();
             PackageInfo info = pm.getPackageArchiveInfo(apkCopy.getAbsolutePath(), 0);
-            packageName = info.packageName;
             if (info != null && info.applicationInfo != null) {
+                packageName = info.packageName;
                 info.applicationInfo.sourceDir = apkCopy.getAbsolutePath();
                 info.applicationInfo.publicSourceDir = apkCopy.getAbsolutePath();
                 CharSequence appLabel = pm.getApplicationLabel(info.applicationInfo);
