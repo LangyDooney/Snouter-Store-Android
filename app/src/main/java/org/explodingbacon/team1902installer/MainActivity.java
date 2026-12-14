@@ -271,94 +271,80 @@ public class MainActivity extends Activity {
 
     private void checkForGitHubReleases() {
 
-    if (releaseCheckStarted) return;
+        if (releaseCheckStarted) return;
 
-    releaseCheckStarted = true;
+        releaseCheckStarted = true;
+        releaseText.setText("GitHub: checking for releases...");
 
-    releaseText.setText("GitHub: checking for releases...");
+        List<String> messages = new ArrayList<>();
 
-    List<String> messages = new ArrayList<>();
+        final int[] checksRemaining = {
+                GitHubReleaseChecker.RELEASE_SOURCE_COUNT
+        };
+        final int[] downloadsRemaining = {0};
+        final boolean[] checksFinished = {false};
 
-    final int[] checksRemaining = {
-            GitHubReleaseChecker.RELEASE_SOURCE_COUNT
-    };
+        Runnable finishIfReady = () -> {
+            if (!checksFinished[0] || downloadsRemaining[0] > 0) {
+                return;
+            }
 
-    final int[] downloadsRemaining = {0};
+            releaseText.setText(
+                    "GitHub update check complete.\\n"
+                            + android.text.TextUtils.join("\\n", messages));
 
-    final boolean[] checksFinished = {false};
+            // Refresh the list after every repository check and APK download finishes.
+            loadApkList();
+        };
 
-    Runnable finishIfReady = () -> {
+        GitHubReleaseChecker.checkLatest(
+                new GitHubReleaseChecker.Callback() {
 
-        if (!checksFinished[0] || downloadsRemaining[0] > 0) {
-            return;
-        }
+            @Override
+            public void onSuccess(
+                    GitHubReleaseChecker.ReleaseInfo release) {
 
-        releaseText.setText(
-                "GitHub update check complete.\n"
-                        + android.text.TextUtils.join("\n", messages));
+                messages.add(
+                        "Found " + release.sourceName
+                                + " " + release.version
+                                + " (" + release.apkName + ")");
 
-        // Refresh the list after all downloads finish.
-        loadApkList();
-    };
+                downloadsRemaining[0]++;
 
-    GitHubReleaseChecker.checkLatest(
-            new GitHubReleaseChecker.Callback() {
+                downloadRelease(release, new DownloadCallback() {
+                    @Override
+                    public void onSuccess(File file) {
+                        messages.add("Saved: " + file.getName());
+                        downloadsRemaining[0]--;
+                        finishIfReady.run();
+                    }
 
-        @Override
-        public void onSuccess(
-                GitHubReleaseChecker.ReleaseInfo release) {
+                    @Override
+                    public void onError(String message) {
+                        messages.add("Download failed: " + message);
+                        downloadsRemaining[0]--;
+                        finishIfReady.run();
+                    }
+                });
+            }
 
-            messages.add(
-                    "Found " + release.sourceName
-                            + " " + release.version);
+            @Override
+            public void onError(String message) {
+                messages.add("Release check failed: " + message);
+            }
 
-            downloadsRemaining[0]++;
+            @Override
+            public void onComplete() {
+                checksRemaining[0]--;
 
-            downloadRelease(release, new DownloadCallback() {
-
-                @Override
-                public void onSuccess(File file) {
-
-                    messages.add(
-                            "Saved: " + file.getName());
-
-                    downloadsRemaining[0]--;
+                if (checksRemaining[0] == 0) {
+                    checksFinished[0] = true;
                     finishIfReady.run();
                 }
-
-                @Override
-                public void onError(String message) {
-
-                    messages.add(
-                            "Download failed: " + message);
-
-                    downloadsRemaining[0]--;
-                    finishIfReady.run();
-                }
-            });
-
-            checksRemaining[0]--;
-
-            if (checksRemaining[0] == 0) {
-                checksFinished[0] = true;
-                finishIfReady.run();
             }
-        }
+        });
+    }
 
-        @Override
-        public void onError(String message) {
-
-            messages.add("Release check failed: " + message);
-
-            checksRemaining[0]--;
-
-            if (checksRemaining[0] == 0) {
-                checksFinished[0] = true;
-                finishIfReady.run();
-            }
-        }
-    });
-}
     private ApkItem readApkDetails(String fileName) {
         String label = fileName;
         String packageName = null;
